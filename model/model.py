@@ -14,6 +14,17 @@ class Model:
         :param year: anno limite fino al quale selezionare le tratte da includere.
         """
         # TODO
+        self.G.clear()
+        stazioni = DAO.read_stazioni()
+        dizionario_id = {}
+        for s in stazioni:
+            dizionario_id[s.id] = s
+
+        tratte = DAO.read_tratta(year)
+        for t in tratte:
+            s1 = dizionario_id[t.id_stazione1]
+            s2 = dizionario_id[t.id_stazione2]
+            self.G.add_edge(s1, s2)
 
     def get_nodes(self):
         """
@@ -21,6 +32,7 @@ class Model:
         :return: lista delle stazioni presenti nel grafo.
         """
         # TODO
+        return list(self.G.nodes)
 
     def get_num_neighbors(self, node):
         """
@@ -29,6 +41,8 @@ class Model:
         :return: numero di vicini diretti del nodo indicato
         """
         # TODO
+        return self.G.degree(node)
+
 
     def get_num_connected_components(self):
         """
@@ -36,6 +50,7 @@ class Model:
         :return: numero di componenti connesse
         """
         # TODO
+        return nx.number_connected_components(self.G)
 
     def get_reachable(self, start):
         """
@@ -55,3 +70,30 @@ class Model:
         """
 
         # TODO
+        a = self.get_reachable_bfs_tree(start)
+        b = self.get_reachable_recursive(start)
+
+        return a
+
+    def get_reachable_bfs_tree(self, start):
+        albero = nx.bfs_tree(self.G, start)
+        nodi = list(albero.nodes)
+        nodi.remove(start)
+        return nodi
+
+    def get_reachable_recursive(self, start):
+        visitati = set()
+        elenco_nodi = []
+
+        def ricorsione(nodo):
+            visitati.add(nodo)
+            elenco_nodi.append(nodo)
+            for vicino in self.G.neighbors(nodo):
+                if vicino not in visitati:
+                    ricorsione(vicino)
+
+        ricorsione(start)
+        elenco_nodi.remove(start)
+        return elenco_nodi
+
+
